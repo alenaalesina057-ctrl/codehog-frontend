@@ -1,0 +1,40 @@
+# Isolated CodeHogwarts site. Import this file from /etc/caddy/Caddyfile.
+# Frontend: /opt/codehog-frontend → /var/www/codehog-frontend
+# Backend:  /opt/codehog, FastAPI on 127.0.0.1:8791
+
+maks.my, www.maks.my {
+	encode gzip
+
+	@codehog_root path /codehog
+	redir @codehog_root /codehog/ permanent
+
+	# JSON API only. The URI prefix is preserved because BASE_PATH=codehog.
+	handle /codehog/hog/* {
+		reverse_proxy 127.0.0.1:8791
+	}
+	handle /codehog/health {
+		reverse_proxy 127.0.0.1:8791
+	}
+
+	# handle_path strips /codehog/static before reading frontend-owned files.
+	handle_path /codehog/static/* {
+		root * /var/www/codehog-frontend/static
+		header Cache-Control "public, max-age=3600"
+		file_server
+	}
+
+	# The SPA uses hash routing, so every other frontend page returns index.html.
+	handle /codehog/* {
+		root * /var/www/codehog-frontend/static
+		rewrite * /index.html
+		file_server
+	}
+
+	header /codehog/* {
+		?X-Content-Type-Options nosniff
+		?X-Frame-Options DENY
+		?Referrer-Policy strict-origin-when-cross-origin
+		?Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		?Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+	}
+}
