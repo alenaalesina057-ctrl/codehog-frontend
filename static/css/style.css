@@ -620,15 +620,16 @@ label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-2
 .wheel-heading h2 { margin-bottom: 5px; }
 .wheel-subtitle { margin: 0; color: var(--text-2); font-size: 14px; }
 .wheel-subtitle b { color: var(--gold); font-variant-numeric: tabular-nums; }
+
 .wheel-wrap {
   position: relative;
   display: grid;
   place-items: center;
   width: min(100%, 330px);
-  margin: 18px auto 12px;
+  margin: 18px auto 13px;
   padding: 9px;
   border-radius: 50%;
-  background: radial-gradient(circle, #33454B 0%, #1A282E 70%);
+  background: radial-gradient(circle, #33454B 0%, #1A282E 72%);
   box-shadow: 0 10px 28px #0008, inset 0 0 0 1px #60747A;
 }
 .wheel {
@@ -642,11 +643,13 @@ label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-2
   will-change: transform;
 }
 .wheel-sector-label {
-  fill: #142127;
+  fill: #FFFFFF;
   font: 800 12px/1 var(--font);
   paint-order: stroke;
-  stroke: #FFFFFF55;
-  stroke-width: 1px;
+  stroke: #172329;
+  stroke-width: 2.8px;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 .pointer {
   position: absolute;
@@ -665,8 +668,9 @@ label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-2
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 7px 12px;
-  margin: 0 auto 14px;
+  gap: 8px 14px;
+  max-width: 360px;
+  margin: 0 auto 15px;
 }
 .wheel-legend-item {
   display: inline-flex;
@@ -677,11 +681,17 @@ label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-2
   white-space: nowrap;
 }
 .wheel-legend-item i {
-  width: 9px;
-  height: 9px;
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--sector-color);
   box-shadow: 0 0 0 2px #FFFFFF18;
+}
+.wheel-legend-item b {
+  color: var(--text);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 .wheel-result {
   min-height: 24px;
@@ -692,6 +702,13 @@ label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-2
 .wheel-result b { color: var(--gold); }
 .wheel-spin-btn, .wheel-close-btn { width: 100%; }
 .wheel-spin-btn { margin-bottom: 9px; }
+
+@media (max-width: 480px) {
+  .wheel-dialog { padding: 22px 16px 18px; }
+  .wheel-wrap { width: min(100%, 290px); padding: 7px; margin-top: 15px; }
+  .wheel-legend { gap: 6px 10px; }
+  .wheel-legend-item { font-size: 11px; }
+}
 
 /* ═══ 14. Alerts ═══ */
 
@@ -777,13 +794,6 @@ footer { padding: 40px 0 28px; color: var(--text-3); font-size: 14px; }
 }
 
 /* ═══ 19. Desktop ═══ */
-
-@media (max-width: 420px) {
-  .wheel-dialog { padding: 22px 16px 18px; }
-  .wheel-wrap { width: min(100%, 290px); margin-top: 14px; }
-  .wheel-legend { gap: 6px 9px; }
-  .wheel-legend-item { font-size: 11px; }
-}
 
 @media (min-width: 1080px) {
   .container { padding: 0 80px; }
