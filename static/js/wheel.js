@@ -1,8 +1,7 @@
 // Wheel of fortune: the server picks the prize, the browser only animates it.
 (() => {
   const API_BASE_URL = window.API_BASE_URL || "/codehog/hog";
-  const SECTOR_COUNT = 5;
-  const SPIN_DURATION_MS = 4100;
+  const SPIN_DURATION_MS = 4300;
 
   const modal = document.getElementById("wheel-modal");
   if (!modal) return;
@@ -42,8 +41,21 @@
       return;
     }
 
-    const sectorAngle = 360 / SECTOR_COUNT;
-    angle += 360 * 4 + (SECTOR_COUNT - data.sector) * sectorAngle;
+    const centers = (wheel.dataset.sectorCenters || "").split(",").map(Number);
+    const sectorIndex = Number(data.sector);
+    if (!Number.isInteger(sectorIndex) || sectorIndex < 0 || sectorIndex >= centers.length || !Number.isFinite(centers[sectorIndex])) {
+      spinning = false;
+      spinButton.disabled = data.spins_left <= 0;
+      result.textContent = "Не удалось определить сектор. Попробуйте обновить страницу.";
+      return;
+    }
+
+    // The server returns a zero-based sector index. Align that sector's
+    // actual weighted centre with the fixed pointer at the top of the wheel.
+    const target = ((-90 - centers[sectorIndex]) % 360 + 360) % 360;
+    const current = ((angle % 360) + 360) % 360;
+    const delta = (target - current + 360) % 360;
+    angle += 360 * 5 + delta;
     wheel.style.transform = `rotate(${angle}deg)`;
 
     setTimeout(() => {

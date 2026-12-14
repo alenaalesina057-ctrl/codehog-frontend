@@ -236,24 +236,52 @@
 
   function wheelMarkup(sectors, spins) {
     const colors = ["#35E0A1", "#94BDFF", "#F3BE57", "#FFC56D", "#FF8694"];
-    const total = sectors.reduce((sum, sector) => sum + sector.weight, 0);
-    let angle = -90;
+    const total = sectors.reduce((sum, sector) => sum + Number(sector.weight || 0), 0);
+    const pointOnCircle = (radius, degrees) => {
+      const radians = degrees * Math.PI / 180;
+      return {
+        x: 100 + radius * Math.cos(radians),
+        y: 100 + radius * Math.sin(radians),
+      };
+    };
+
+    let offset = 0;
+    const centers = [];
     const arcs = sectors.map((sector, index) => {
-      const share = sector.weight * 360 / total;
-      const markup = `<circle cx="100" cy="100" r="74" fill="none" stroke="${colors[index]}" stroke-width="44" opacity=".9"
-        stroke-dasharray="${(share / 360 * 465).toFixed(2)} 465" transform="rotate(${angle} 100 100)"/>
-        <g transform="rotate(${angle + share / 2} 100 100)"><text x="100" y="34" text-anchor="middle" font-size="15" font-weight="800" fill="#092017">${sector.coins}</text></g>`;
-      angle += share;
-      return markup;
+      const share = total > 0 ? Number(sector.weight) * 360 / total : 360 / sectors.length;
+      const start = -90 + offset;
+      const end = start + share;
+      const middle = start + share / 2;
+      centers.push(middle);
+      const from = pointOnCircle(91, start);
+      const to = pointOnCircle(91, end);
+      const largeArc = share > 180 ? 1 : 0;
+      const label = share >= 15
+        ? `<g transform="rotate(${middle} 100 100)"><text class="wheel-sector-label" x="100" y="48" text-anchor="middle">${esc(sector.coins)}</text></g>`
+        : "";
+      offset += share;
+      return `<path d="M 100 100 L ${from.x.toFixed(3)} ${from.y.toFixed(3)} A 91 91 0 ${largeArc} 1 ${to.x.toFixed(3)} ${to.y.toFixed(3)} Z"
+        fill="${colors[index % colors.length]}" stroke="#172329" stroke-width="2.5" stroke-linejoin="round"/>${label}`;
     }).join("");
-    return `<div class="modal" id="wheel-modal"><div class="dialog"><h2>${esc(t("wheel.title"))}</h2>
-      <div class="wheel-wrap"><div class="pointer"></div><svg class="wheel" id="wheel" viewBox="0 0 200 200">
-        <circle cx="100" cy="100" r="96" fill="#0B1013" stroke="#2D3B43" stroke-width="2"/>${arcs}
-        <circle cx="100" cy="100" r="26" fill="#192228" stroke="#35E0A1" stroke-width="2"/>
-        <image href="${asset("img/logo/logo-128.webp")}" x="80" y="80" width="40" height="40"/>
-      </svg></div><p class="muted" id="wheel-result">${esc(t("wheel.available"))} <b>${spins}</b></p>
-      <button class="btn" id="spin-btn" ${spins ? "" : "disabled"}>${esc(t("wheel.spin"))}</button>
-      <button class="btn ghost" id="close-wheel">${esc(t("common.close"))}</button></div></div>`;
+    const legend = sectors.map((sector, index) =>
+      `<span class="wheel-legend-item"><i style="--sector-color:${colors[index % colors.length]}"></i>${esc(sector.coins)} 🪙</span>`
+    ).join("");
+
+    return `<div class="modal" id="wheel-modal"><div class="dialog wheel-dialog" role="dialog" aria-modal="true" aria-labelledby="wheel-heading">
+      <div class="wheel-heading"><span class="wheel-kicker">CODEHOGWARTS</span><h2 id="wheel-heading">${esc(t("wheel.title"))}</h2>
+        <p class="wheel-subtitle">${esc(t("wheel.available"))} <b>${spins}</b></p></div>
+      <div class="wheel-wrap"><div class="pointer" aria-hidden="true"></div><svg class="wheel" id="wheel" viewBox="0 0 200 200" role="img" aria-label="Колесо с наградами" data-sector-centers="${centers.join(",")}">
+        <circle cx="100" cy="100" r="98" fill="#0B1013" stroke="#F3BE57" stroke-width="2.5"/>
+        ${arcs}
+        <circle cx="100" cy="100" r="27" fill="#192228" stroke="#F3BE57" stroke-width="3"/>
+        <circle cx="100" cy="100" r="21" fill="#26363D" stroke="#35E0A1" stroke-width="1.5"/>
+        <image href="${asset("img/logo/logo-128.webp")}" x="82" y="82" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
+      </svg></div>
+      <div class="wheel-legend" aria-label="Возможные награды">${legend}</div>
+      <p class="wheel-result" id="wheel-result">${esc(t("wheel.available"))} <b>${spins}</b></p>
+      <button class="btn wheel-spin-btn" id="spin-btn" ${spins ? "" : "disabled"}>${esc(t("wheel.spin"))}</button>
+      <button class="btn ghost wheel-close-btn" id="close-wheel">${esc(t("common.close"))}</button>
+    </div></div>`;
   }
 
   function dashboardView(data) {
