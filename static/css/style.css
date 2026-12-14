@@ -454,7 +454,9 @@ a.metric:hover { background: var(--surface-hover); color: var(--text); }
   padding: 13px 15px;
 }
 
-.answer-input, input[type=text], input[type=email], input[type=password] {
+.answer-input,
+input:not([type="radio"]):not([type="checkbox"]),
+input[type=text], input[type=email], input[type=password] {
   width: 100%;
   min-height: 48px;
   padding: 12px 14px;
@@ -466,6 +468,8 @@ a.metric:hover { background: var(--surface-hover); color: var(--text); }
 }
 .answer-input::placeholder, input::placeholder { color: var(--text-3); }
 .answer-input:focus, input:focus { border-color: var(--accent); outline: none; }
+.assistant-question { display: block; width: 100%; min-width: 0; }
+.code-block, .editor, .highlight { font-variant-ligatures: none; }
 
 label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-2); }
 
@@ -702,6 +706,32 @@ label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-2
 .wheel-result b { color: var(--gold); }
 .wheel-spin-btn, .wheel-close-btn { width: 100%; }
 .wheel-spin-btn { margin-bottom: 9px; }
+
+/* Keep the complete navigation reachable on phone-sized screens. */
+@media (max-width: 680px) {
+  .site-header {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .site-header .metrics {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 4px;
+  }
+
+  .site-header .metric {
+    padding: 6px 8px;
+  }
+}
 
 @media (max-width: 480px) {
   .wheel-dialog { padding: 22px 16px 18px; }
