@@ -235,7 +235,10 @@
   }
 
   function wheelMarkup(sectors, spins) {
-    const colors = ["#35E0A1", "#94BDFF", "#F3BE57", "#FFC56D", "#FF8694"];
+    // Keep the wheel geometry proportional to the actual reward weights.
+    // Small-probability rewards are listed below the wheel instead of forcing
+    // unreadable labels into narrow sectors.
+    const colors = ["#20B8A6", "#438DEB", "#9466C8", "#F2A93B", "#E76578"];
     const total = sectors.reduce((sum, sector) => sum + Number(sector.weight || 0), 0);
     const pointOnCircle = (radius, degrees) => {
       const radians = degrees * Math.PI / 180;
@@ -248,33 +251,42 @@
     let offset = 0;
     const centers = [];
     const arcs = sectors.map((sector, index) => {
-      const share = total > 0 ? Number(sector.weight) * 360 / total : 360 / sectors.length;
+      const weight = Math.max(0, Number(sector.weight || 0));
+      const share = total > 0 ? weight * 360 / total : 360 / Math.max(1, sectors.length);
       const start = -90 + offset;
       const end = start + share;
       const middle = start + share / 2;
       centers.push(middle);
-      const from = pointOnCircle(91, start);
-      const to = pointOnCircle(91, end);
+
+      const from = pointOnCircle(94, start);
+      const to = pointOnCircle(94, end);
       const largeArc = share > 180 ? 1 : 0;
-      const label = share >= 15
-        ? `<g transform="rotate(${middle} 100 100)"><text class="wheel-sector-label" x="100" y="48" text-anchor="middle">${esc(sector.coins)}</text></g>`
-        : "";
+
+      // Keep labels horizontal and centred. Very narrow sectors use the
+      // colour-coded legend below, where every reward remains readable.
+      let label = "";
+      if (share >= 30) {
+        const labelPoint = pointOnCircle(57, middle);
+        label = `<text class="wheel-sector-label" x="${labelPoint.x.toFixed(2)}" y="${(labelPoint.y + 4).toFixed(2)}" text-anchor="middle">${esc(sector.coins)}</text>`;
+      }
+
       offset += share;
-      return `<path d="M 100 100 L ${from.x.toFixed(3)} ${from.y.toFixed(3)} A 91 91 0 ${largeArc} 1 ${to.x.toFixed(3)} ${to.y.toFixed(3)} Z"
-        fill="${colors[index % colors.length]}" stroke="#172329" stroke-width="2.5" stroke-linejoin="round"/>${label}`;
+      return `<path d="M 100 100 L ${from.x.toFixed(3)} ${from.y.toFixed(3)} A 94 94 0 ${largeArc} 1 ${to.x.toFixed(3)} ${to.y.toFixed(3)} Z"
+        fill="${colors[index % colors.length]}" stroke="#172329" stroke-width="1.8" stroke-linejoin="round"/>${label}`;
     }).join("");
+
     const legend = sectors.map((sector, index) =>
-      `<span class="wheel-legend-item"><i style="--sector-color:${colors[index % colors.length]}"></i>${esc(sector.coins)} 🪙</span>`
+      `<span class="wheel-legend-item"><i aria-hidden="true" style="--sector-color:${colors[index % colors.length]}"></i><b>${esc(sector.coins)}</b><span>монет</span></span>`
     ).join("");
 
     return `<div class="modal" id="wheel-modal"><div class="dialog wheel-dialog" role="dialog" aria-modal="true" aria-labelledby="wheel-heading">
       <div class="wheel-heading"><span class="wheel-kicker">CODEHOGWARTS</span><h2 id="wheel-heading">${esc(t("wheel.title"))}</h2>
         <p class="wheel-subtitle">${esc(t("wheel.available"))} <b>${spins}</b></p></div>
       <div class="wheel-wrap"><div class="pointer" aria-hidden="true"></div><svg class="wheel" id="wheel" viewBox="0 0 200 200" role="img" aria-label="Колесо с наградами" data-sector-centers="${centers.join(",")}">
-        <circle cx="100" cy="100" r="98" fill="#0B1013" stroke="#F3BE57" stroke-width="2.5"/>
+        <circle cx="100" cy="100" r="98" fill="#111C22" stroke="#F3BE57" stroke-width="2.5"/>
         ${arcs}
-        <circle cx="100" cy="100" r="27" fill="#192228" stroke="#F3BE57" stroke-width="3"/>
-        <circle cx="100" cy="100" r="21" fill="#26363D" stroke="#35E0A1" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="27" fill="#19272E" stroke="#F3BE57" stroke-width="3"/>
+        <circle cx="100" cy="100" r="21" fill="#263941" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="1"/>
         <image href="${asset("img/logo/logo-128.webp")}" x="82" y="82" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
       </svg></div>
       <div class="wheel-legend" aria-label="Возможные награды">${legend}</div>
